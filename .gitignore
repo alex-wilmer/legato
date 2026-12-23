@@ -1,0 +1,9 @@
+node_modules/
+build/
+.alchemy/
+.env*
+.dev.vars*
+.DS_Store
+
+# Local Sites project metadata
+.openai/
