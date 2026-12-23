@@ -1,31 +1,41 @@
 # Legato
 
-Open [dist/index.html](dist/index.html) in desktop Chrome for the self-contained edition. Refresh an existing tab with Command-R. This file keeps the existing browser settings and practice history. The Alchemy app is a separate TypeScript implementation and uses its own origin and browser storage.
+Practice piano sight reading with a MIDI keyboard, computer keyboard, or on-screen piano. The highlighted beat waits for you to play every written note. The metronome is optional and timing is ungraded.
 
 ## Practice
 
-- Choose Grand staff for both hands, then Intervals, Chords, Mixed, or Single notes. Single notes alternate hands on the grand staff.
-- Hold the written pitches together, with the indicated octaves. Each new beat expects fresh note presses. A partially held chord earns no penalty. Tap on-screen keys one by one to build a chord, or tap a held key again to release it.
-- Endless moves one beat per correct answer. Use Pause for breaks and Finish to record your result. The daily goal counts running practice time, including time spent thinking. The ten-minute mark never interrupts playback.
-- Automatic picks a different key for each new exercise. Select any of the seven keys to keep it fixed. Restart preserves the key. The metronome is optional and timing is ungraded.
-- Chrome may ask for MIDI access. The standalone app includes a live input test under Connect MIDI. The keyboard shortcut panel lists the computer keys. For the localhost edition use A through K for white keys, W E T Y U for black keys, and Z or X to shift octaves.
+- **Grand staff** includes both hands. Select single notes to alternate hands, intervals for pairs, chords for triads, or mixed for variety. Advanced grand staff chords add a fourth note.
+- **Endless** scrolls forward on a correct answer. Pause for breaks and select Finish to record a session. The ten-minute daily goal counts running practice time and never interrupts playback.
+- **Automatic** picks a different key for each new session. Select a key to keep it fixed.
+- Hold chord notes together on MIDI or use the computer keys. On screen, tap one piano key at a time. Tap a held key to release it. Each new beat expects fresh presses.
 
-## Effect and Alchemy
+Open in a browser that supports Web MIDI, such as desktop Chrome. Choose Connect MIDI and allow access. The A through K keys play white notes, W E T Y U play black notes, and Z and X shift octaves.
 
-Use Bun and Node.js 22.12+ with package registry access. From this directory run
+## Development
+
+Install Bun 1.5 and Node 24. Run the following from the repository root.
 
 ```sh
-bun install
+bun install --frozen-lockfile --ignore-scripts
 bun run check
 bun test
 bun run dev
 ```
 
-Open the local URL printed by Alchemy. The dev command bundles the frontend with Vite into `build/` and starts Alchemy's local Worker. Rerun it after changing the frontend. To work on the UI with live reload, `bunx vite` uses the local generator when the Worker is unavailable. The separate `dist/index.html` is preserved by either build.
+Open the local URL printed by Alchemy. The dev command builds the frontend and uses a local Worker and state store. For frontend live reload, run `bunx vite` and use the built-in exercise generator. Run `bun scripts/smoke.ts http://localhost:1337` against the local Worker to check the frontend bundle and API.
 
-- [alchemy.run.ts](alchemy.run.ts) declares an Alchemy stack with one [Cloudflare Worker](https://alchemy.run/cloudflare/compute/workers/). It serves the Vite assets and a same-origin GET endpoint at `/api/exercise`.
-- [src/worker.ts](src/worker.ts) validates exercise parameters using Effect Schema and returns a score. No device data, MIDI events, or history are sent to the Worker.
-- [src/main.ts](src/main.ts) contains the [Effect UI](https://effect.website/blog/effect-ui) component, messages, commands and subscriptions. [src/instrument.ts](src/instrument.ts) connects the browser's MIDI, keyboard, audio and SVG APIs.
-- [src/session.ts](src/session.ts) grades input locally and advances a bounded queue. [src/music.ts](src/music.ts) and [src/notation.ts](src/notation.ts) provide the generator and notation. [tests/legato.test.ts](tests/legato.test.ts) covers exercises, chords, keys and endless playback.
+The [Effect UI](https://effect.website/blog/effect-ui) app lives in [src/main.ts](src/main.ts). The [Worker](src/worker.ts) validates settings and serves a generated score at `GET /api/exercise`. MIDI events, answers, settings and history stay in the browser except for the exercise settings used in this request.
 
-For a cloud release, configure Alchemy with the intended Cloudflare account, then run `bun run deploy`. This is a separate action that creates or updates a Worker and can expose the app publicly.
+The original [standalone edition](dist/index.html) also runs directly from disk without a server. Download it and open it in Chrome. It has its own interface and browser storage. Vite builds the Effect app into `build/` without overwriting that file.
+
+## Cloudflare deployment
+
+[GitHub Actions](.github/workflows/legato.yml) validates pull requests and pushes to main. It runs the type check, tests, production build and a local Worker smoke test. Only main can deploy through this workflow. Production uses the [Alchemy stack](alchemy.run.ts), a public `legato-practice` Worker and a separate `legato-state` Worker for [deployment state](https://alchemy.run/state-store/).
+
+1. Enable a workers.dev subdomain in your Cloudflare account. Create a token restricted to that account with Workers Scripts and Secrets Store edit permissions.
+2. Add `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as repository secrets in **Settings → Secrets and variables → Actions**. Keep credentials out of the source tree.
+3. Push to main or use **Actions → Legato → Run workflow** on main. Without both secrets, checks still run and the deployment step is skipped. With credentials configured, Alchemy deploys the prod stage, then the workflow checks the public URL and adds it to the run summary.
+
+## License
+
+[Don't Be a Dick Public License 1.2](LICENSE.md)

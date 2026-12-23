@@ -16,6 +16,7 @@ export const exercise = (url: URL) => Effect.try(() => parseOptions(url.searchPa
 
 export default Cloudflare.Worker("Practice", {
   main: import.meta.url,
+  name: "legato-practice",
   assets: {directory: "./build", runWorkerFirst: ["/api/*"]}
 }, Effect.gen(function* () {
   return {

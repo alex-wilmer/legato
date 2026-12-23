@@ -10,5 +10,5 @@
     "allowImportingTsExtensions": true,
     "noEmit": true
   },
-  "include": ["src", "tests", "alchemy.run.ts"]
+  "include": ["src", "scripts", "tests", "alchemy.run.ts"]
 }

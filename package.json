@@ -1,13 +1,14 @@
 {
   "name": "legato-practice",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE.md",
   "type": "module",
   "scripts": {
-    "dev": "bun run build && alchemy dev",
+    "dev": "bun run build && LEGATO_LOCAL=1 alchemy dev",
     "build": "vite build --outDir build",
     "check": "tsc --noEmit",
     "test": "bun test",
-    "deploy": "bun run check && bun test && bun run build && alchemy deploy"
+    "deploy": "bun run check && bun test && bun run build && alchemy deploy --stage prod"
   },
   "dependencies": {
     "alchemy": "2.0.0-beta.88",
